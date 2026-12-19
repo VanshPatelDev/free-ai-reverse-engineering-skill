@@ -20,7 +20,7 @@ button:enabled:active { transform:scale(.97) }
 #save { display:flex; align-items:center; gap:9px; padding:0 18px; font-size:16px; background:var(--soft) }
 #save:hover:enabled { background:#cfdfd6 }
 #save svg { fill:transparent; stroke:currentColor; transition:fill .24s }
-#save[aria-pressed=true] svg { stroke:#c21e53; fill:#c21e53; animation:liquid .52s }
+#save[aria-pressed=true] svg { stroke:#c21e53; fill:#c21e53; animation:liquid .52s both }
 @keyframes liquid {
   30% { transform:rotate(7deg) scale(1.22,.89) }
   58% { transform:rotate(-14deg) scale(.91,1.18) }

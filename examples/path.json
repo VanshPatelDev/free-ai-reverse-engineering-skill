@@ -5,8 +5,8 @@
 {"name":"Four diners","do":[["click","four"]],"check":[["four","attr","aria-pressed","true"],["total","text","$99.38"]]},
 {"name":"Drag to 20%","do":[["drag","tip",[0.5,0.5],[0.655,0.5]]],"check":[["rate","text","20%"],["total","text","$103.70"]]},
 {"name":"Round up","do":[["click","round"]],"check":[["round","attr","aria-checked","true"],["total","text","$104.00"],["share","text","$26.00"]]},
-{"name":"Save split","do":[["click","save"]],"check":[["save","attr","aria-pressed","true"]]},
-{"name":"Reopen","do":[["reload"]],"check":[["share","text","$26.00"],["rate","text","20%"],["four","attr","aria-pressed","true"],["round","attr","aria-checked","true"]]},
+{"name":"Save split","settle":760,"do":[["click","save"]],"check":[["save","attr","aria-pressed","true"]]},
+{"name":"Reopen","settle":760,"do":[["reload"]],"check":[["share","text","$26.00"],["rate","text","20%"],["four","attr","aria-pressed","true"],["round","attr","aria-checked","true"]]},
 {"name":"Clear amount","do":[["fill","amount",""]],"check":[["error","visible"],["save","disabled"]]},
 {"name":"Recover","do":[["fill","amount","62.50"]],"check":[["total","text","$75.00"],["save","enabled"]]}
 ]}
