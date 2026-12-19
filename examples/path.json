@@ -1,0 +1,12 @@
+{"title":"Split Check","views":[[390,844],[1280,840]],"settle":410,
+"targets":{"save":"#save","amount":"#amount","four":"#four","rate":"#rate","tip":"#tip","round":"#round","total":"#total","share":"aside h2","panel":"aside","form":"article","error":"[role=alert]"},
+"steps":[
+{"name":"Open bill","check":[["amount","value","86.42"],["total","text","$99.38"],["share","text","$49.69"]]},
+{"name":"Four diners","do":[["click","four"]],"check":[["four","attr","aria-pressed","true"],["total","text","$99.38"]]},
+{"name":"Drag to 20%","do":[["drag","tip",[0.5,0.5],[0.655,0.5]]],"check":[["rate","text","20%"],["total","text","$103.70"]]},
+{"name":"Round up","do":[["click","round"]],"check":[["round","attr","aria-checked","true"],["total","text","$104.00"],["share","text","$26.00"]]},
+{"name":"Save split","do":[["click","save"]],"check":[["save","attr","aria-pressed","true"]]},
+{"name":"Reopen","do":[["reload"]],"check":[["share","text","$26.00"],["rate","text","20%"],["four","attr","aria-pressed","true"],["round","attr","aria-checked","true"]]},
+{"name":"Clear amount","do":[["fill","amount",""]],"check":[["error","visible"],["save","disabled"]]},
+{"name":"Recover","do":[["fill","amount","62.50"]],"check":[["total","text","$75.00"],["save","enabled"]]}
+]}

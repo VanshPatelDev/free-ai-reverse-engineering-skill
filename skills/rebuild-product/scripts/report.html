@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Rebuild Product • Comparison</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f9;color:#182642;font:15px/1.5 system-ui,sans-serif;margin:0}main{max-width:1320px;margin:auto;padding:28px 4vw 64px}h1,h2,p{margin:0}h1{font-size:clamp(32px,4vw,56px);letter-spacing:-.05em;line-height:1.2}h2{font-size:21px;letter-spacing:-.035em}header,.bar,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{border-bottom:1px solid #d4dce8;padding-bottom:18px;margin-bottom:24px;font-weight:700}.mark{display:inline-block;color:white;background:#334ed9;border-radius:7px;padding:3px 7px;margin-right:10px}small,label,.label{font-size:12px;color:#4e6079;font-weight:600}.label{text-transform:uppercase;letter-spacing:.13em}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.panel,.stats>div{padding:18px;background:#fff;border:1px solid #dfe4ee;border-radius:16px;min-width:0}.stats b{display:block;font-size:28px;letter-spacing:-.04em}button,select{font:inherit;font-weight:600;font-size:14px;color:inherit;background:white;cursor:pointer;border:1px solid #cdd6e6;padding:10px 14px;border-radius:9px;min-height:43px;max-width:100%}button:hover{background:#eff3ff}button[aria-pressed=true]{background:#2647cc;color:white;border-color:#2647cc}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #337bd9;outline-offset:3px}input{accent-color:#2647cc;width:100%}.tab{display:flex;gap:4px;flex-wrap:wrap}.stage{position:relative;max-width:100%;margin:16px auto 8px;border:1px solid #ccd5e0;overflow:hidden;border-radius:9px}.stage.drag{cursor:ew-resize;touch-action:pan-y;user-select:none}.stage img{pointer-events:none;display:block;width:100%;height:auto}#over{position:absolute;inset:0}#line{pointer-events:none;position:absolute;inset:0 auto 0 50%;width:2px;background:#2148da;box-shadow:0 0 0 1px #fff9}#line:before{content:'↔';position:absolute;top:46%;left:-16px;display:grid;place-items:center;border-radius:50%;width:34px;height:34px;background:#2647cc;color:white}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,32%);gap:16px;margin-top:16px;align-items:start}p{color:#52627a;margin-top:7px}ul{list-style:none;padding:0;margin:8px 0}li{padding:8px 0;border-bottom:1px solid #ebeff6;overflow-wrap:anywhere;font-size:14px}li:last-child{border:0}.bad{color:#aa194a}.good{color:#006946}details{border-top:1px solid #dce2ec;margin-top:15px;padding-top:12px}summary{cursor:pointer;font-weight:650}#scrub{max-width:600px;margin:auto}.note{font-size:13px;overflow-wrap:anywhere}#note{padding:10px 0}#choices{margin-top:14px}#result{padding-left:7px}#statsNote{max-width:78ch} [hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats>div{padding:10px}.stats b{font-size:20px}.stats{gap:6px}.panel{padding:12px}button,select{font-size:13px;padding:8px}.controls{gap:6px}main{padding:18px 3vw}.label{font-size:10px}}
+</style>
+<main>
+<header><span><span class="mark">R</span>Rebuild Product</span><span class="label">Comparison report</span></header>
+<h1 id="title"></h1>
+<p id="statsNote"></p>
+<section class="stats"><div><small>Checks passed</small><b id="pass"></b></div><div><small>States to review</small><b id="fail"></b></div><div><small>Largest pixel change</small><b id="peak"></b></div></section>
+<div class="bar"><div class="controls"><label for="viewport">Screen</label><select id="viewport"></select><label for="state">Step</label><select id="state"></select></div><div class="controls"><button id="prev">← Back</button><button id="next">Next →</button></div></div>
+<div class="grid">
+<section class="panel"><div class="bar"><h2 id="heading"></h2><span id="delta"></span></div>
+<div class="tab" id="choices"><button>Wipe</button><button>Reference</button><button>Build</button><button>Difference</button></div>
+<div id="screen" class="stage"><img id="base" alt="Reference"><img id="over" alt="Reconstruction"><span id="line"></span></div>
+<div id="scrub"><div class="bar"><label for="slider">Build on the left</label><small>Reference on the right</small></div><input type="range" id="slider" min="0" max="100" value="50" aria-label="Reveal reconstruction"></div>
+<p id="note" class="note"></p></section>
+<aside class="panel" aria-live="polite"><h2>Behavior <span id="result"></span></h2><ul id="checks"></ul><div id="issues"></div>
+<details open><summary>Layout differences</summary><p class="note">Build minus reference in pixels. Left / top / width / height.</p><ul id="drift"></ul></details>
+<details><summary>Motion and semantics</summary><p class="note" id="aria"></p><ul id="events"></ul></details>
+<details><summary>Changed regions</summary><p class="note">Top left coordinates of the most changed 64 × 64 pixel tiles.</p><ul id="hot"></ul></details></aside>
+</div>
+<p class="note" id="method"></p>
+</main>
+<script>
+const d=/*REPORT_DATA*/;
+const $=id=>document.getElementById(id), put=(id,t)=>$(id).textContent=t;
+const fields=['checks','issues','drift','hot','events'];
+function add(id,text,cls=''){let el=document.createElement(id==='issues'?'p':'li');el.textContent=text;el.className=cls;$(id).append(el)}
+const pct=x=>x===undefined?'—':(x>0&&x<.001?'<0.001':Number(x.toFixed(3)))+'%';
+const rows=d.cases, view=r=>r.id.split('-')[0], sizes=[...new Set(rows.map(view))], valid=rows.filter(r=>r.changed!==undefined);
+let mode=0, index=0;
+put('title',d.title);put('pass',d.checks?d.passed+' / '+d.checks:'Untested');put('fail',d.failed+' / '+d.total);put('peak',valid.length?pct(Math.max(...valid.map(r=>r.changed))):'—');
+put('statsNote',d.warnings.join(' ')||'Use the slider to compare the same moment in both versions. Choose Difference to see changed pixels in pink.');
+put('method','A pixel counts as changed if any RGB channel differs by more than '+d.tolerance+' out of 255. Extra canvas area counts as changed. Review flags include an image change above '+d.limit+'%, size changes, overflow, missing evidence, errors and failed checks. Motion, styles and accessibility tree differences require separate review.');
+for(const s of sizes)$('viewport').add(new Option(s.replace('x',' × '),s));
+function wipe(){const x=$('slider').value+'%';$('over').style.clipPath='inset(0 calc(100% - '+x+') 0 0)';$('line').style.left=x}
+function display(){
+ const r=rows[index],m=d.media[index],has=!!m.length;
+ $('screen').classList.toggle('drag',mode===0&&has);$('screen').hidden=$('choices').hidden=!has;
+ $('scrub').hidden=$('line').hidden=$('over').hidden=mode!==0||!has;
+ Array.from($('choices').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));
+ if(!has){put('note','Screenshot unavailable. Review the errors.');return}
+ $('screen').style.width=r.width+'px';$('base').src=m[Math.max(0,mode-1)];$('base').alt=['Reference','Reference','Build','Difference map'][mode];$('over').src=m[1];wipe();
+ put('note','Reference '+r.refSize.join(' × ')+'  ·  Build '+r.newSize.join(' × ')+'  ·  '+r.pixels.toLocaleString()+' changed pixels');
+}
+function show(i){
+ index=(i+rows.length)%rows.length;const r=rows[index];
+ $('viewport').value=view(r);$('state').replaceChildren();
+ rows.forEach((a,j)=>{if(view(a)===view(r))$('state').add(new Option((a.failed?'!  ':'')+a.name,j))});
+ $('state').value=index;
+ put('heading',r.name);put('delta',r.changed===undefined?'Unavailable':pct(r.changed)+' changed');fields.forEach(id=>$(id).replaceChildren());
+ const ok=r.checks.filter(c=>!c[1].length).length;
+ put('result',r.checks.length?ok+' / '+r.checks.length:'Untested');
+ for(const [rule,err] of r.checks)add('checks',(err.length?'× ':'✓ ')+rule+' '+err.join(' '),err.length?'bad':'good');
+ for(const error of r.issues)add('issues',error,'bad');
+ for(const [k,n,detail] of r.drift)add('drift',k+' · '+detail);
+ if(!r.drift.length)add('drift',!r.tracked?'No tracked elements available.':'No differences found for tracked elements.');
+ put('aria',r.ariaSame===undefined?'Unavailable':(r.ariaSame?'Accessibility trees match.':'Accessibility trees differ. Check labels, order and roles.')+' CSS events are observations, not a full motion test.');
+ (r.motion||[]).forEach((arr,i)=>[...new Set(arr.map(a=>a.join(' · ')))].forEach(t=>add('events',(i?'Build':'Reference')+' · '+t)));
+ for(const [n,x,y] of r.hot||[])add('hot','('+x+', '+y+') · '+n+' pixels');
+ display()
+}
+Array.from($('choices').children).forEach((b,i)=>b.onclick=()=>{mode=i;display()});
+$('state').onchange=e=>show(+e.target.value);$('viewport').onchange=e=>show(rows.findIndex(a=>view(a)===e.target.value&&a.name===rows[index].name));
+function drag(e){
+ const box=$('screen').getBoundingClientRect();
+ $('slider').value=Math.round((e.clientX-box.left)*100/box.width);wipe()
+}
+$('screen').onpointerdown=e=>{if(mode===0&&e.button===0){$('screen').setPointerCapture(e.pointerId);drag(e)}};
+$('screen').onpointermove=e=>{if(mode===0&&$('screen').hasPointerCapture(e.pointerId))drag(e)};
+$('slider').oninput=wipe;$('next').onclick=()=>show(index+1);$('prev').onclick=()=>show(index-1);show(0);
+</script></html>

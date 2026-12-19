@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en-CA">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split Check</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#103e34; --paper:#b5f4c7; --soft:#e2e9e4; font-family:Arial,sans-serif; color:var(--ink); background:#f7f6f1 }
+body { margin:0; background:#f7f6f1 }
+main { max-width:1120px; margin:auto; padding:32px }
+header,section,div,footer,#round { display:flex; justify-content:space-between; align-items:center; gap:14px }
+header { margin-bottom:32px; font-size:26px; font-weight:700; letter-spacing:-1px }
+header span { display:flex; align-items:center; gap:10px }
+svg { transform:rotate(-8deg) }
+button,input { color:inherit; border:none; background:transparent }
+button { font:600 18px Arial,sans-serif; height:46px; padding:0; border-radius:40px; cursor:pointer; transition:background .22s,transform .26s }
+button:disabled { cursor:default }
+button:enabled:active { transform:scale(.97) }
+:focus-visible { outline:3px solid #3762cc; outline-offset:3px }
+#save { display:flex; align-items:center; gap:9px; padding:0 18px; font-size:16px; background:var(--soft) }
+#save:hover:enabled { background:#cfdfd6 }
+#save svg { fill:transparent; stroke:currentColor; transition:fill .24s }
+#save[aria-pressed=true] svg { stroke:#c21e53; fill:#c21e53; animation:liquid .52s }
+@keyframes liquid {
+  30% { transform:rotate(7deg) scale(1.22,.89) }
+  58% { transform:rotate(-14deg) scale(.91,1.18) }
+  78% { transform:rotate(-5deg) scale(1.06,.97) }
+}
+section { gap:8% }
+article,aside { width:46%; min-width:0 }
+h1 { font-size:max(36px,4vw); line-height:1.06; letter-spacing:-.065em; margin:0 0 32px }
+label,legend { font-size:18px; font-weight:600 }
+.amount { background:white; border:1px solid #b7c8be; border-radius:16px; color:#48625b; font-size:30px; padding:13px 18px; margin:9px 0 23px }
+.amount:focus-within { box-shadow:0 0 0 3px #93c4a4 }
+#amount { width:100%; min-width:0; font:600 34px Arial,sans-serif; letter-spacing:-1px }
+small { font:600 14px monospace; letter-spacing:1px }
+fieldset { margin:0 0 21px; padding:0; border:none; min-width:0 }
+#people { position:relative; gap:0; background:var(--soft); margin-top:10px; padding:4px; border-radius:40px }
+#people::before { content:""; position:absolute; inset:4px auto 4px 4px; width:calc((100% - 8px)/5); transform:translateX(var(--shift,0%)); transition:transform .32s; background:var(--ink); border-radius:40px }
+#people button { position:relative; width:20% }
+#people [aria-pressed=true] { color:white; transition:color .25s .09s }
+#rate { font-size:22px; font-weight:bold }
+#tip { font-family:inherit; display:block; appearance:none; width:100%; height:36px; cursor:pointer; margin:4px 0 13px }
+#tip::-webkit-slider-runnable-track { height:10px; border-radius:8px; background:linear-gradient(to right,#128364 var(--progress),#cfdad3 var(--progress)) }
+#tip::-webkit-slider-thumb { appearance:none; width:30px; height:30px; background:white; border-radius:50%; border:7px solid #0d624b; margin-top:-10px; box-shadow:0 4px 10px #103e3433 }
+#tip::-moz-range-track { height:10px; border-radius:8px; background:linear-gradient(to right,#128364 var(--progress),#cfdad3 var(--progress)) }
+#tip::-moz-range-thumb { background:white; width:16px; height:16px; border:7px solid #0d624b; border-radius:50% }
+#round { width:100%; gap:normal }
+#round i { flex:none; background:#697f79; border-radius:30px; width:54px; padding:4px; transition:background .25s }
+#round i::after { content:""; display:block; width:24px; height:24px; background:white; border-radius:50%; transition:transform .25s }
+#round[aria-checked=true] i { background:#0e7759 }
+#round[aria-checked=true] i::after { transform:translateX(22px); animation:squash .3s }
+@keyframes squash { 50% { scale:1.23 .87 } }
+#message { font-size:15px; color:#922218; min-height:20px }
+aside { position:relative; padding:42px; background:var(--paper); border-radius:28px 28px 0 0; box-shadow:0 16px 45px rgba(36,82,67,.07); transition:transform .16s; transform:rotate(var(--angle,0deg)) }
+aside::after { content:""; position:absolute; top:100%; left:0; width:100%; height:15px; background:radial-gradient(circle at bottom,transparent 12px,var(--paper) 13px) center/30px 15px }
+aside div { font-size:20px; margin-bottom:16px }
+h2 { font-size:max(44px,6.3vw); margin:30px 0 2px; line-height:1; letter-spacing:-.07em }
+#shares { font-size:18px; min-height:48px; margin:12px 0 }
+.rule { margin:22px 0; border-top:2px dashed #80bf99 }
+footer { font-size:24px; font-weight:700 }
+@media(max-width:760px) {
+ main { padding:22px }
+ header { font-size:21px }
+ header>span svg { width:32px }
+ #save { padding:0 12px; font-size:14px }
+ section { display:block }
+ article,aside { width:100% }
+ h1 { margin-bottom:22px }
+ aside { padding:24px; margin:22px 0 }
+}
+@media(max-width:335px) {
+ main { padding:14px }
+ header { gap:8px; font-size:19px }
+ #save { gap:5px; padding:0 9px }
+ #round { font-size:16px }
+}
+@media(prefers-reduced-motion:reduce) {
+ *,*::before,*::after { transition:none!important; animation:none!important }
+}
+</style>
+<main>
+<header>
+  <span><svg aria-hidden="true" width="42" height="42" viewBox="0 0 44 44"><rect x="1" y="1" width="42" height="42" rx="13" fill="currentColor"/><path d="M10 22h24M22 10v24" stroke="#b5f4c7" stroke-width="6" stroke-linecap="round"/></svg>Split Check</span>
+  <button id="save" aria-label="Save this split in this browser" aria-pressed="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke-width="2"><path d="M12 21 3 11C-2 5 5 0 12 6 19 0 26 5 21 11Z"/></svg><span>Save split</span></button>
+</header>
+<section>
+  <article>
+    <h1>Split the bill.</h1>
+    <label for="amount">Bill after tax</label>
+    <div class="amount">$ <input id="amount" inputmode="decimal" value="86.42" autocomplete="off"> <small>CAD</small></div>
+    <fieldset>
+      <legend>People</legend>
+      <div id="people"><button>2</button><button>3</button><button id="four">4</button><button>5</button><button>6</button></div>
+    </fieldset>
+    <div><label for="tip">Tip on bill</label><output id="rate">15%</output></div>
+    <input type="range" id="tip" min="0" max="30" value="15">
+    <button role="switch" id="round" aria-checked="false">Round total up to a dollar<i aria-hidden="true"></i></button>
+    <p id="message" role="alert"></p>
+  </article>
+  <aside aria-live="polite">
+    <div><small id="guests"></small><small>CAD</small></div>
+    <h2 id="each"></h2>
+    <p id="shares"></p>
+    <p class="rule"></p>
+    <div>Bill <b id="bill"></b></div>
+    <div>Tip <b id="gratuity"></b></div>
+    <div>Rounding <b id="extra"></b></div>
+    <p class="rule"></p>
+    <footer>Total <span id="total"></span></footer>
+  </aside>
+</section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const amount = get('amount'), people = get('people'), tip = get('tip');
+const round = get('round'), save = get('save'), receipt = document.querySelector('aside');
+const storageKey = 'split-check.saved';
+const dollars = new Intl.NumberFormat('en-CA', {style:'currency', currency:'CAD',useGrouping:false});
+const money = cents => dollars.format(cents / 100);
+let diners = 2, rounded = false, saved = false;
+
+function centsFor(input) {
+  const text = input.trim();
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return null;
+  const cents = Math.round(Number(text) * 100);
+  return cents >= 1 && cents <= 9999999 ? cents : null;
+}
+
+function split(bill, rate, count, roundUp) {
+  const gratuity = Math.round(bill * rate / 100);
+  const subtotal = bill + gratuity;
+  const total = roundUp ? Math.ceil(subtotal / 100) * 100 : subtotal;
+  const extra = total - subtotal;
+  const each = Math.ceil(total / count);
+  const remainder = total % count;
+  const shares = remainder
+    ? remainder + ' × ' + money(each) + ' and ' + (count - remainder) + ' × ' + money(each - 1)
+    : 'Each person pays the same amount.';
+  return {bill, gratuity, extra, total, each, shares};
+}
+
+function render() {
+  const bill = centsFor(amount.value);
+  const result = bill === null ? null : split(bill, tip.valueAsNumber, diners, rounded);
+  save.disabled = !result;
+  amount.setAttribute('aria-invalid', !result);
+  save.setAttribute('aria-pressed', saved);
+  save.querySelector('span').textContent = saved ? 'Saved' : 'Save split';
+  for (const button of people.children) button.setAttribute('aria-pressed', Number(button.textContent) === diners);
+  people.style.setProperty('--shift', (diners - 2) * 100 + '%');
+  round.setAttribute('aria-checked', rounded);
+  tip.style.setProperty('--progress', 100 * tip.valueAsNumber / Number(tip.max) + '%');
+  get('rate').textContent = tip.value + '%';
+  get('guests').textContent = 'TABLE FOR ' + diners;
+  get('message').textContent = result ? '' : 'Enter a bill from $0.01 to $99,999.99.';
+  get('shares').textContent = result ? result.shares : 'Check the bill amount.';
+  for (const field of ['bill','gratuity','extra','total','each']) get(field).textContent = result ? money(result[field]) : '—';
+  const heading = get('each');
+  heading.style.fontSize = '';
+  if (heading.scrollWidth > heading.clientWidth) {
+    heading.style.fontSize = Math.floor(parseFloat(getComputedStyle(heading).fontSize) * heading.clientWidth / heading.scrollWidth) + 'px';
+  }
+}
+
+function edited() { saved = false; render() }
+amount.addEventListener('input', edited);
+people.addEventListener('click', event => {
+  if (!event.target.matches('button')) return;
+  diners = Number(event.target.textContent);
+  edited();
+});
+round.addEventListener('click', () => { rounded = !rounded; edited() });
+tip.addEventListener('input', () => {
+  receipt.style.setProperty('--angle', ((tip.valueAsNumber - 15) / 15) + 'deg');
+  edited();
+});
+tip.addEventListener('change', () => receipt.style.removeProperty('--angle'));
+save.addEventListener('click', () => {
+  try {
+    if (saved) localStorage.removeItem(storageKey);
+    else localStorage.setItem(storageKey, JSON.stringify({amount:amount.value, diners, rounded, rate:tip.valueAsNumber}));
+    saved = !saved;
+    render();
+  } catch {
+    get('message').textContent = 'This browser could not save your split.';
+  }
+});
+try {
+  const data = JSON.parse(localStorage.getItem(storageKey));
+  if (data && typeof data.amount === 'string' && centsFor(data.amount) && [2,3,4,5,6].includes(data.diners)
+      && Number.isInteger(data.rate) && data.rate >= 0 && data.rate <= 30 && typeof data.rounded === 'boolean') {
+    amount.value = data.amount;
+    diners = data.diners;
+    rounded = data.rounded;
+    tip.value = data.rate;
+    saved = true;
+  }
+} catch { /* Calculation also works without browser storage. */ }
+window.addEventListener('resize', render);
+render();
+</script>
+</html>

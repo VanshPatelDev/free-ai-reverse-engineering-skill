@@ -1,0 +1,36 @@
+name: Verify rebuild
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the skill ZIP against its source
+        run: python tools/package_skill.py --check
+      - name: Install comparison tools
+        run: |
+          python -m pip install -r skills/rebuild-product/scripts/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Replay Split Check and catch the intentional error
+        run: python tools/benchmark.py
+      - name: Keep the interactive comparison reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: split-check-reports
+          path: |
+            out/benchmark/*/report.html
+            out/benchmark/*/metrics.json
+            out/benchmark/summary.json
+          if-no-files-found: warn
+          retention-days: 14

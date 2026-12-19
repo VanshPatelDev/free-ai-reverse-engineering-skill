@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en-CA">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Split Check · Bill calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f7f6f1;
+      color: #103e34;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 32px;
+    }
+    header,
+    section,
+    div,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    header {
+      margin-bottom: 32px;
+      font-weight: bold;
+      letter-spacing: -1px;
+      font-size: 26px;
+    }
+    header span {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header svg {
+      transform: rotate(-8deg);
+    }
+    section {
+      gap: 8%;
+      align-items: center;
+    }
+    article {
+      width: 46%;
+    }
+    h1 {
+      font-size: clamp(36px, 4vw, 62px);
+      letter-spacing: -0.065em;
+      line-height: 1.06;
+      margin: 0 0 32px;
+    }
+    label,
+    legend,
+    button,
+    .label {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    button,
+    input {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button {
+      min-height: 46px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 40px;
+      background: #e2e9e4;
+      transition:
+        background 0.22s,
+        transform 0.26s;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #3762cc;
+      outline-offset: 3px;
+    }
+    button:hover {
+      background: #cfdfd6;
+    }
+    button:active {
+      transform: scale(0.92);
+    }
+    #amount {
+      width: 100%;
+      min-width: 0;
+      font-size: 34px;
+      letter-spacing: -1px;
+      font-weight: 600;
+      background: none;
+      border: 0;
+      cursor: text;
+    }
+    .box {
+      margin: 9px 0 23px;
+      background: #fff;
+      padding: 13px 18px;
+      border-radius: 16px;
+      border: 1px solid #b7c8be;
+      font-size: 30px;
+      color: #48625b;
+    }
+    .box:focus-within {
+      box-shadow: 0 0 0 3px #93c4a4;
+    }
+    .box small,
+    aside small,
+    header small {
+      font: 600 14px monospace;
+      letter-spacing: 1px;
+    }
+    fieldset {
+      padding: 0;
+      border: 0;
+      margin: 0 0 21px;
+    }
+    #people {
+      position: relative;
+      margin-top: 10px;
+      gap: 0;
+      background: #e2e9e4;
+      padding: 4px;
+      border-radius: 40px;
+    }
+    #people button {
+      background: transparent;
+      position: relative;
+      width: 20%;
+      padding: 0;
+    }
+    #people:before {
+      content: "";
+      background: #103e34;
+      border-radius: 30px;
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(20% - 1.6px);
+      transform: translateX(calc(100% * var(--pos, 0)));
+      transition: transform 0.42s cubic-bezier(0.22, 1.24, 0.36, 1);
+    }
+    #people [aria-pressed="true"] {
+      color: #fff;
+      transition: color 0.25s 0.09s;
+    }
+    #tip {
+      width: 100%;
+      margin: 4px 0 13px;
+      height: 36px;
+      appearance: none;
+      background: transparent;
+      display: block;
+    }
+    #tip::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #128364 var(--pc), #cfdad3 var(--pc));
+    }
+    #tip::-webkit-slider-thumb {
+      appearance: none;
+      background: #fff;
+      width: 30px;
+      height: 30px;
+      margin-top: -10px;
+      border: 7px solid #0d624b;
+      border-radius: 100%;
+      box-shadow: 0 4px 8px #103e3433;
+    }
+    #tip::-moz-range-thumb {
+      background: #128364;
+      width: 24px;
+      height: 24px;
+      border-radius: 100%;
+    }
+    #tip::-moz-range-track {
+      background: #cfdad3;
+      height: 8px;
+    }
+    #rate {
+      font-size: 22px;
+      font-weight: bold;
+    }
+    #round {
+      background: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0;
+    }
+    #round i {
+      width: 54px;
+      background: #697f79;
+      padding: 4px;
+      border-radius: 30px;
+      transition: background 0.25s;
+    }
+    #round i:before {
+      content: "";
+      display: block;
+      width: 24px;
+      height: 24px;
+      border-radius: 20px;
+      background: white;
+      transition: transform 0.38s cubic-bezier(0.25, 1.5, 0.33, 1);
+    }
+    #round[aria-checked="true"] i {
+      background: #0e7759;
+    }
+    #round[aria-checked="true"] i:before {
+      transform: translateX(22px);
+    }
+    #round[aria-checked="true"] i:before {
+      animation: squash 0.4s ease-out;
+    }
+    @keyframes squash {
+      0%,
+      100% {
+        scale: 1;
+      }
+      34% {
+        scale: 1.35 0.78;
+      }
+      72% {
+        scale: 0.92 1.1;
+      }
+    }
+    #round:active i:before {
+      scale: 1.24 0.84;
+    }
+    aside {
+      width: 46%;
+      padding: 42px;
+      background: #b5f4c7;
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 16px 45px #24524312;
+      position: relative;
+      transition: transform 0.16s;
+      transform: rotate(var(--tilt, 0deg));
+    }
+    aside:after {
+      content: "";
+      position: absolute;
+      top: calc(100% - 1px);
+      left: 0;
+      right: 0;
+      height: 16px;
+      background: radial-gradient(
+          circle at 50% 100%,
+          transparent 12px,
+          #b5f4c7 12.7px
+        )
+        top center/30px 16px;
+    }
+    aside div {
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+    aside h2 {
+      font-size: clamp(44px, 6.3vw, 96px);
+      letter-spacing: -0.07em;
+      margin: 30px 0 2px;
+      line-height: 1;
+    }
+    #shares {
+      min-height: 48px;
+      margin: 12px 0;
+      font-size: 18px;
+    }
+    .line {
+      border-top: 2px dashed #31715466;
+      margin: 22px 0;
+    }
+    footer {
+      font-size: 24px;
+      font-weight: bold;
+    }
+    #save {
+      font-size: 16px;
+      letter-spacing: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    #save svg {
+      width: 22px;
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 2;
+      transition: fill 0.24s;
+    }
+    #save[aria-pressed="true"] svg {
+      fill: #c21e53;
+      stroke: #c21e53;
+      animation: liquid 0.52s both;
+    }
+    @keyframes liquid {
+      0% {
+        transform: scale(1);
+      }
+      28% {
+        transform: scale(1.5, 0.67);
+      }
+      56% {
+        transform: scale(0.84, 1.3);
+      }
+      80% {
+        transform: scale(1.12, 0.92);
+      }
+    }
+    #message {
+      font-size: 15px;
+      min-height: 20px;
+      color: #922218;
+    }
+    @media (max-width: 760px) {
+      main {
+        padding: 22px;
+      }
+      section {
+        display: block;
+      }
+      article,
+      aside {
+        width: 100%;
+      }
+      aside {
+        padding: 24px;
+        margin: 22px 0;
+      }
+      header {
+        font-size: 21px;
+      }
+      header svg {
+        width: 32px;
+      }
+      #save {
+        padding: 0 12px;
+        font-size: 14px;
+      }
+      h1 {
+        margin-bottom: 22px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *:before {
+        transition: none !important;
+        animation: none !important;
+        transform: none;
+      }
+      #people:before {
+        transform: translateX(calc(100% * var(--pos, 0)));
+      }
+      aside {
+        transform: none !important;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span
+        ><svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="13" fill="#103e34" />
+          <path
+            d="M10 22H34M22 10V34"
+            stroke="#b5f4c7"
+            stroke-width="6"
+            stroke-linecap="round"
+          /></svg
+        >Split Check</span
+      >
+      <button
+        id="save"
+        aria-pressed="false"
+        aria-label="Save this split in this browser"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 21 3.5 12C-3 4 7 0 12 6 17 0 27 4 20.5 12Z" /></svg
+        ><span>Save split</span>
+      </button>
+    </header>
+    <section>
+      <article>
+        <h1>Split the bill.</h1>
+        <label for="amount">Bill after tax</label>
+        <div class="box">
+          $<input
+            id="amount"
+            value="86.42"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="message"
+          /><small>CAD</small>
+        </div>
+        <fieldset>
+          <legend>People</legend>
+          <div id="people">
+            <button aria-pressed="true">2</button
+            ><button aria-pressed="false">3</button
+            ><button id="four" aria-pressed="false">4</button
+            ><button aria-pressed="false">5</button
+            ><button aria-pressed="false">6</button>
+          </div>
+        </fieldset>
+        <div>
+          <label for="tip">Tip on bill</label
+          ><output id="rate" for="tip"></output>
+        </div>
+        <input id="tip" type="range" min="0" max="30" step="1" value="15" />
+        <button role="switch" id="round" aria-checked="false">
+          Round total up to a dollar<i></i>
+        </button>
+        <p id="message" role="alert"></p>
+      </article>
+      <aside aria-live="polite" aria-atomic="true">
+        <div><small id="guests"></small><small>CAD</small></div>
+        <h2 id="each"></h2>
+        <p id="shares"></p>
+        <p class="line"></p>
+        <div>Bill <b id="bill"></b></div>
+        <div>Tip <b id="gratuity"></b></div>
+        <div>Rounding <b id="extra"></b></div>
+        <p class="line"></p>
+        <footer>Total <span id="total"></span></footer>
+      </aside>
+    </section>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id),
+      amount = el("amount"),
+      tip = el("tip"),
+      round = el("round"),
+      save = el("save");
+    const key = "split-check-v1";
+    let guests = 2,
+      saved;
+    const money = (n) => "$" + (n / 100).toFixed(2);
+    function current() {
+      return JSON.stringify([
+        amount.value,
+        guests,
+        tip.value,
+        round.ariaChecked,
+      ]);
+    }
+    function update() {
+      const value = amount.value.trim(),
+        valid = /^\d{1,5}(\.\d{1,2})?$/.test(value) && Number(value) > 0;
+      const cents = valid ? Math.round(Number(value) * 100) : 0,
+        gratuity = Math.round((cents * Number(tip.value)) / 100);
+      const subtotal = cents + gratuity,
+        total =
+          round.ariaChecked === "true"
+            ? Math.ceil(subtotal / 100) * 100
+            : subtotal;
+      const low = Math.floor(total / guests),
+        remainder = total % guests;
+      el("message").textContent = valid
+        ? ""
+        : "Enter a bill from $0.01 to $99,999.99.";
+      amount.ariaInvalid = String(!valid);
+      el("rate").textContent = tip.value + "%";
+      tip.style.setProperty("--pc", Number(tip.value) / 0.3 + "%");
+      el("people").style.setProperty("--pos", guests - 2);
+      for (const b of el("people").children)
+        b.ariaPressed = String(Number(b.textContent) === guests);
+      el("guests").textContent = "TABLE FOR " + guests;
+      for (const [id, n] of Object.entries({
+        each: Math.ceil(total / guests),
+        bill: cents,
+        gratuity,
+        extra: total - subtotal,
+        total,
+      }))
+        el(id).textContent = valid ? money(n) : "—";
+      el("total").dataset.cents = total;
+      el("shares").textContent = !valid
+        ? "Check the bill amount."
+        : remainder
+          ? remainder +
+            " × " +
+            money(low + 1) +
+            " and " +
+            (guests - remainder) +
+            " × " +
+            money(low)
+          : "Each person pays the same amount.";
+      save.disabled = !valid;
+      save.ariaPressed = String(current() === saved);
+      save.lastElementChild.textContent =
+        current() === saved ? "Saved" : "Save split";
+    }
+    try {
+      saved = localStorage.getItem(key);
+      if (saved) {
+        const [v, g, t, r] = JSON.parse(saved);
+        if (Number.isInteger(g) && g >= 2 && g <= 6) {
+          amount.value = v;
+          guests = g;
+          tip.value = t;
+          round.ariaChecked = r === "true" ? "true" : "false";
+        }
+      }
+    } catch {}
+    for (const b of el("people").children)
+      b.onclick = () => {
+        guests = Number(b.textContent);
+        update();
+      };
+    amount.oninput = tip.oninput = update;
+    round.onclick = () => {
+      round.ariaChecked = String(round.ariaChecked !== "true");
+      update();
+    };
+    save.onclick = () => {
+      try {
+        if (saved === current()) {
+          localStorage.removeItem(key);
+          saved = null;
+        } else {
+          localStorage.setItem(key, current());
+          saved = current();
+        }
+        update();
+      } catch {
+        el("message").textContent = "Browser storage is unavailable.";
+      }
+    };
+    let previous = 0,
+      timer;
+    tip.onpointermove = (e) => {
+      if (e.buttons !== 1) return;
+      const aside = document.querySelector("aside");
+      const speed = e.movementX / Math.max(8, e.timeStamp - previous);
+      previous = e.timeStamp;
+      aside.style.setProperty(
+        "--tilt",
+        Math.max(-1.6, Math.min(1.6, speed * 2)) + "deg",
+      );
+      clearTimeout(timer);
+      timer = setTimeout(() => aside.style.removeProperty("--tilt"), 130);
+    };
+    update();
+  </script>
+</html>
